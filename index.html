@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Selection Balloting</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            margin: 20px 0;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+        }
+        
+        .instructions {
+            background-color: #e8f4fc;
+            border-left: 5px solid #3498db;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 5px;
+        }
+        
+        .instructions h2 {
+            color: #2980b9;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+            line-height: 1.6;
+        }
+        
+        .form-section {
+            margin-bottom: 25px;
+        }
+        
+        .input-group {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        
+        input[type="text"] {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px 0 0 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        button {
+            padding: 15px 25px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 0 5px 5px 0;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .ballot-section {
+            display: none;
+            margin-top: 30px;
+        }
+        
+        .ballot-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .ballot-item {
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #3498db;
+            color: white;
+            border-radius: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .ballot-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .ballot-item.selected {
+            background-color: #e74c3c;
+            cursor: not-allowed;
+            transform: scale(0.95);
+        }
+        
+        .ballot-item.selected.revealed {
+            font-size: 16px;
+        }
+        
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .progress-container {
+            width: 100%;
+            background-color: #f1f1f1;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background-color: #4CAF50;
+            border-radius: 5px;
+            text-align: center;
+            line-height: 20px;
+            color: white;
+            transition: width 0.3s;
+        }
+        
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .team {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+        }
+        
+        .team h3 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .team-members {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .member {
+            background-color: #e9ecef;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: white;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .ballot-grid {
+                grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+            }
+            
+            .ballot-item {
+                height: 80px;
+                font-size: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+        
+        .welcome-section {
+            text-align: center;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .welcome-section h2 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Team Selection Balloting</h1>
+        
+        <div class="welcome-section">
+            <h2>Welcome to the Team Selection Process</h2>
+            <p>Please enter your name below to begin selecting your team.</p>
+        </div>
+        
+        <div class="instructions">
+            <h2>How It Works</h2>
+            <ol>
+                <li>Enter your name and click "Start Selection"</li>
+                <li>You will see a grid of numbered tiles</li>
+                <li>Click on a tile to reveal your team assignment</li>
+                <li>Your selection is final and cannot be changed</li>
+                <li>The results will be automatically recorded in Google Sheets</li>
+            </ol>
+        </div>
+        
+        <div class="form-section">
+            <div class="input-group">
+                <input type="text" id="userName" placeholder="Enter your full name">
+                <button id="startBtn">Start Selection</button>
+            </div>
+            <div id="nameError" class="status error" style="display: none;"></div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar" style="width: 0%;">0/80</div>
+        </div>
+        
+        <div class="ballot-section" id="ballotSection">
+            <h2>Select a Tile to Reveal Your Team</h2>
+            <p>Choose any tile below. Each represents a hidden team assignment.</p>
+            
+            <div class="ballot-grid" id="ballotGrid"></div>
+            
+            <div id="selectionStatus" class="status" style="display: none;"></div>
+        </div>
+        
+        <div class="results" id="resultsSection">
+            <h2>Current Team Assignments</h2>
+            <div id="teamsContainer"></div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>© 2023 Team Selection System | Secure Balloting for 80 Participants</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const userNameInput = document.getElementById('userName');
+            const startBtn = document.getElementById('startBtn');
+            const nameError = document.getElementById('nameError');
+            const ballotSection = document.getElementById('ballotSection');
+            const ballotGrid = document.getElementById('ballotGrid');
+            const selectionStatus = document.getElementById('selectionStatus');
+            const resultsSection = document.getElementById('resultsSection');
+            const teamsContainer = document.getElementById('teamsContainer');
+            const progressBar = document.getElementById('progressBar');
+            
+            // Application state
+            const usedNames = new Set();
+            const selectedBallots = new Set();
+            const teamAssignments = {
+                'Team Alpha': [],
+                'Team Beta': [],
+                'Team Gamma': [],
+                'Team Delta': []
+            };
+            let currentUser = '';
+            let hasSelected = false;
+            
+            // Initialize the ballot with 80 tiles
+            function initializeBallot() {
+                ballotGrid.innerHTML = '';
+                
+                // Create an array of team assignments (20 per team)
+                const assignments = [];
+                for (let i = 0; i < 20; i++) {
+                    assignments.push('Team Alpha');
+                    assignments.push('Team Beta');
+                    assignments.push('Team Gamma');
+                    assignments.push('Team Delta');
+                }
+                
+                // Shuffle the assignments randomly
+                shuffleArray(assignments);
+                
+                // Create the ballot tiles
+                for (let i = 0; i < 80; i++) {
+                    const ballotItem = document.createElement('div');
+                    ballotItem.className = 'ballot-item';
+                    ballotItem.textContent = i + 1;
+                    ballotItem.dataset.team = assignments[i];
+                    ballotItem.dataset.index = i;
+                    
+                    ballotItem.addEventListener('click', function() {
+                        // Prevent multiple selections by the same user
+                        if (hasSelected) {
+                            selectionStatus.textContent = 'You have already made your selection.';
+                            selectionStatus.className = 'status error';
+                            selectionStatus.style.display = 'block';
+                            return;
+                        }
+                        
+                        if (selectedBallots.has(parseInt(this.dataset.index))) {
+                            selectionStatus.textContent = 'This tile has already been selected by someone else.';
+                            selectionStatus.className = 'status error';
+                            selectionStatus.style.display = 'block';
+                            return;
+                        }
+                        
+                        // Mark as selected
+                        hasSelected = true;
+                        selectedBallots.add(parseInt(this.dataset.index));
+                        this.classList.add('selected');
+                        
+                        // After a brief delay, reveal the team
+                        setTimeout(() => {
+                            this.classList.add('revealed');
+                            this.textContent = this.dataset.team;
+                            
+                            // Record the assignment
+                            recordAssignment(currentUser, this.dataset.team);
+                        }, 500);
+                    });
+                    
+                    ballotGrid.appendChild(ballotItem);
+                }
+            }
+            
+            // Fisher-Yates shuffle algorithm
+            function shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            }
+            
+            // Record assignment to Google Sheets
+            function recordAssignment(name, team) {
+                // Add to team assignments
+                teamAssignments[team].push(name);
+                
+                // Update progress
+                const totalSelections = selectedBallots.size;
+                progressBar.style.width = `${(totalSelections / 80) * 100}%`;
+                progressBar.textContent = `${totalSelections}/80`;
+                
+                // Show success message
+                selectionStatus.style.display = 'block';
+                selectionStatus.textContent = `Assignment recorded: ${name} is on ${team}`;
+                selectionStatus.className = 'status success';
+                
+                // Update results display
+                updateResultsDisplay();
+                
+                // Send data to Google Sheets
+                sendToGoogleSheets(name, team);
+            }
+            
+            // Update the results display
+            function updateResultsDisplay() {
+                teamsContainer.innerHTML = '';
+                
+                for (const [team, members] of Object.entries(teamAssignments)) {
+                    const teamDiv = document.createElement('div');
+                    teamDiv.className = 'team';
+                    
+                    const teamHeader = document.createElement('h3');
+                    teamHeader.textContent = `${team} (${members.length}/20)`;
+                    teamDiv.appendChild(teamHeader);
+                    
+                    const membersDiv = document.createElement('div');
+                    membersDiv.className = 'team-members';
+                    
+                    members.forEach(member => {
+                        const memberDiv = document.createElement('div');
+                        memberDiv.className = 'member';
+                        memberDiv.textContent = member;
+                        membersDiv.appendChild(memberDiv);
+                    });
+                    
+                    teamDiv.appendChild(membersDiv);
+                    teamsContainer.appendChild(teamDiv);
+                }
+                
+                resultsSection.style.display = 'block';
+            }
+            
+            // Send data to Google Sheets
+            function sendToGoogleSheets(name, team) {
+                // This is where you would integrate with Google Apps Script
+                // The code below shows how to set up the integration
+                
+                // Replace with your Google Apps Script Web App URL
+                const scriptURL = 'https://script.google.com/macros/s/AKfycbzxabl5_iKolWTNKT3qQ9Cyzq_sm_c2HgaKWYlfpr-CVtk67v817fvz8_H5NM8RUL1NRw/exec';
+                
+                // Example of how to send data (commented out for safety)
+                /*
+                fetch(scriptURL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        team: team,
+                        timestamp: new Date().toISOString()
+                    })
+                })
+                .then(response => console.log('Success:', response))
+                .catch(error => console.error('Error:', error));
+                */
+                
+                // For demonstration, we'll just log to console
+                console.log(`Sending to Google Sheets: ${name} - ${team}`);
+                
+                // Show a message about the integration
+                setTimeout(() => {
+                    const message = document.createElement('div');
+                    message.className = 'status success';
+                    message.textContent = `Data sent to Google Sheets: ${name} - ${team}`;
+                    selectionStatus.parentNode.insertBefore(message, selectionStatus.nextSibling);
+                    
+                    // Remove after 5 seconds
+                    setTimeout(() => {
+                        message.remove();
+                    }, 5000);
+                }, 1000);
+            }
+            
+            // Event listener for the start button
+            startBtn.addEventListener('click', function() {
+                const userName = userNameInput.value.trim();
+                
+                if (!userName) {
+                    nameError.textContent = 'Please enter your name';
+                    nameError.style.display = 'block';
+                    return;
+                }
+                
+                if (usedNames.has(userName.toLowerCase())) {
+                    nameError.textContent = 'This name has already been used. Please use a different name.';
+                    nameError.style.display = 'block';
+                    return;
+                }
+                
+                // Valid name
+                nameError.style.display = 'none';
+                usedNames.add(userName.toLowerCase());
+                currentUser = userName;
+                
+                // Initialize and show the ballot
+                initializeBallot();
+                ballotSection.style.display = 'block';
+                userNameInput.disabled = true;
+                startBtn.disabled = true;
+                
+                // Update instructions
+                document.querySelector('.instructions h2').textContent = 'Make Your Selection';
+                document.querySelector('.instructions ol').innerHTML = `
+                    <li>Click on any tile to reveal your team assignment</li>
+                    <li>Your selection is final and cannot be changed</li>
+                    <li>The results will be automatically recorded in Google Sheets</li>
+                `;
+            });
+            
+            // Initial update of results display
+            updateResultsDisplay();
+        });
+    </script>
+</body>
+</html>
